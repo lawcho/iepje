@@ -25,5 +25,3 @@ data Fin : Nat → Set where
   zero : ∀{n} → Fin (suc n)
   suc : ∀{n} → Fin n → Fin (suc n)
 
-FVec : Set → Nat → Set
-FVec A n = Fin n → A

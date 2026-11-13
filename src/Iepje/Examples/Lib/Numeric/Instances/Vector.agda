@@ -13,16 +13,6 @@ open import Agda.Builtin.Equality
 open import Agda.Builtin.Bool
 open import Iepje.Internal.Utils using (_&&_)
 
-instance
-  hpure-FVec : ∀{n A} → Has-pure A (FVec A n)
-  hpure-FVec = mk-pure λ a _ → a
-
-  h<*>-FVec : ∀{n A B} → Has-<*> (FVec (A → B) n) (FVec A n) (FVec B n)
-  h<*>-FVec = mk-<*> λ v1 v2 i → v1 i (v2 i)
-
-  h0-FVec : ∀{n A} → {{_ : Has-0 A}} → Has-0 (FVec A n)
-  h0-FVec = mk-0 λ _ → get-0
-
 module VecOps where
 
   replicate : ∀{n A} → A → Vec A n
@@ -39,11 +29,11 @@ module VecOps where
 
 module Conversion where
 
-  tabulate : ∀{n A} → FVec A n → Vec A n
+  tabulate : ∀{n A} → (Fin n → A) → Vec A n
   tabulate {zero} f = []
   tabulate {suc n} f = f zero ∷ tabulate λ m → f (suc m)
 
-  lookup : ∀{n A} → Vec A n → FVec A n
+  lookup : ∀{n A} → Vec A n → Fin n → A
   lookup (x ∷ _) zero = x
   lookup (_ ∷ v) (suc m) = lookup v m
 
@@ -64,4 +54,3 @@ instance
   h*-Vec-r = mk-* λ va b → pure (_* b) <*> va
 
 module Vec-Applicative-Instances {n} = Applicative-Instances (λ A → Vec A n)
-module FVec-Applicative-Instances {n} = Applicative-Instances (λ A → FVec A n)

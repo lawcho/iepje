@@ -18,24 +18,32 @@ module VecOps where
   replicate : ∀{n A} → A → Vec A n
   replicate {n = zero} a = []
   replicate {n = suc n} a = a ∷ replicate a
+  {-# COMPILE JS replicate = n => _ => x => Array(Number(n)).fill(x) #-}
 
   zip : ∀{n A B} → Vec (A → B) n → Vec A n → Vec B n
   zip [] [] = []
   zip (f ∷ fs) (a ∷ as) = f a ∷ zip fs as
+  {-# COMPILE JS zip = _ => _ => _ => arr1 => arr2 => arr1.map((f,i) => f(arr2[i])) #-}
 
-  sum : ∀{n A B} → {{_ : Has-+ A B B}} {{_ : Has-0 B}} → Vec A n → B
-  sum [] = get-0
-  sum (x ∷ v) = x + sum v
+  foldl : ∀{n}{A B : Set} → A → (A → B → A) → Vec B n → A
+  foldl acc f [] = acc
+  foldl acc f (x ∷ v) = foldl (f acc x) f v
+  {-# COMPILE JS foldl = _ => _ => _ => acc0 => f => arr => arr.reduce((acc,x) => f(acc)(x), acc0) #-}
+
+  sum : ∀{n A B} → {{_ : Has-+ B A B}} {{_ : Has-0 B}} → Vec A n → B
+  sum = foldl get-0 _+_
 
 module Conversion where
 
   tabulate : ∀{n A} → (Fin n → A) → Vec A n
   tabulate {zero} f = []
   tabulate {suc n} f = f zero ∷ tabulate λ m → f (suc m)
+  {-# COMPILE JS tabulate = n => _ => f => [...Array(Number(n))].map((_,i) => f(BigInt(i))) #-}
 
   lookup : ∀{n A} → Vec A n → Fin n → A
   lookup (x ∷ _) zero = x
   lookup (_ ∷ v) (suc m) = lookup v m
+  {-# COMPILE JS lookup = _ => _ => arr => i => arr[i] #-}
 
 instance
   hpure-Vec : ∀{n A} → Has-pure A (Vec A n)

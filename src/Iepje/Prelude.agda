@@ -11,17 +11,13 @@ open import Iepje.Internal.Doc.Has-style
     using (module Instances)
     public
 
-open import Iepje.Internal.JS.Language.IO
-  using (IO)
+open import Iepje.Internal.Utils
+  using (module IO; IO)
   public
 
 open import Iepje.Internal.JS.Language.SubTyping
   using (up; _extends*_)
   public
-
-module IO where
-  open import Iepje.Internal.JS.Language.IO public
-  open import Iepje.Internal.Utils using (_>>_) public
 
 module DOM where
   open import Iepje.Internal.JS.WebAPIs.DOM public

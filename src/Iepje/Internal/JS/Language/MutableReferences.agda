@@ -6,7 +6,6 @@
 
 module Iepje.Internal.JS.Language.MutableReferences where
 
-open import Iepje.Internal.JS.Language.IO
 open import Iepje.Internal.Utils
 
 open import Agda.Builtin.Unit

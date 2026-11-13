@@ -11,7 +11,6 @@ import      Iepje.Internal.JS.WebAPIs.CSSOM as CSSOM
 open import Iepje.Internal.Doc.Has-style
 
 open import Iepje.Internal.JS.Language.SubTyping
-open import Iepje.Internal.JS.Language.IO
 open import Iepje.Internal.JS.Language.MutableReferences as Ref
 open import Iepje.Internal.Renderer.Cursor
 open import Iepje.Internal.Utils

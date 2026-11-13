@@ -14,7 +14,6 @@ import      Iepje.Internal.Doc.Combinators as Html
 open import Iepje.Internal.Utils
 
 import      Iepje.Internal.JS.WebAPIs.DOM as DOM
-open import Iepje.Internal.JS.Language.IO
 open import Iepje.Internal.JS.Language.MutableReferences
 open import Iepje.Internal.JS.Language.SubTyping
 

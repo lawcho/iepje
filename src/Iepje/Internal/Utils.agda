@@ -2,7 +2,7 @@
 
 module Iepje.Internal.Utils where
 
-open import Iepje.Internal.JS.Language.IO
+open import Iepje.Internal.JS.Language.IO as PrimIO
 
 open import Agda.Builtin.Nat
 open import Agda.Builtin.List
@@ -183,74 +183,64 @@ infixl 20 _++_
 
 -- IO
 
--- Various generalizations of _$_
--- (Haskell naming convention)
+open PrimIO using (IO) public
 
-_<$>_ : (A → B) → IO A → IO B
-f <$> ma = do a ← ma; pure (f a)
-infixr 21 _<$>_
+-- Separate module for qualified `do`
+module IO where
 
-_<$_ : A → IO B → IO A
-a <$ fb = const a <$> fb
+  open PrimIO hiding (IO) public
 
-_$>_ : IO A → B → IO B
-fa $> b = b <$ fa
+  -- Various generalizations of _$_
+  -- (Haskell naming convention)
 
-_<&>_ : IO A → (A → B) → IO B
-x <&> f = f <$> x
+  _<$>_ : (A → B) → IO A → IO B
+  f <$> ma = do a ← ma; pure (f a)
+  infixr 21 _<$>_
 
-_>>_ : IO A → IO B → IO B
-ma >> mb = do _ ← ma; mb
+  _<$_ : A → IO B → IO A
+  a <$ fb = const a <$> fb
 
-_<<_ : IO A → IO B → IO A
-ma << mb = mb >> ma
+  _$>_ : IO A → B → IO B
+  fa $> b = b <$ fa
 
-_<*>_ : IO (A → B) → IO A → IO B
-mf <*> mx = do f ← mf; x ← mx; pure (f x)
-infixl 20 _<*>_
+  _<&>_ : IO A → (A → B) → IO B
+  x <&> f = f <$> x
 
-_<*_ : IO A → IO B → IO A
-fa <* fb = const <$> fa <*> fb
+  _>>_ : IO A → IO B → IO B
+  ma >> mb = do _ ← ma; mb
 
-_=<<_ : (A → IO B) → IO A → IO B
-fmb =<< ma = ma >>= fmb
+  _<<_ : IO A → IO B → IO A
+  ma << mb = mb >> ma
 
-_<=<_ : (B -> IO C) -> (A -> IO B) -> A -> IO C
-(fmc <=< fmb) a = do
-  b ← fmb a
-  c ← fmc b
-  pure c
+  _<*>_ : IO (A → B) → IO A → IO B
+  mf <*> mx = do f ← mf; x ← mx; pure (f x)
+  infixl 20 _<*>_
 
-_>>=ᵢ_ : (IO A) → ({{A}} → IO B) → IO B
-ma >>=ᵢ f = ma >>= λ a → f {{a}}
-infixr 20 _>>=ᵢ_
+  _<*_ : IO A → IO B → IO A
+  fa <* fb = const <$> fa <*> fb
 
-_=<<ᵢ_ : ({{A}} → IO B) → IO A → IO B
-f =<<ᵢ ma = ma >>=ᵢ f
-infixl 20 _=<<ᵢ_
+  _=<<_ : (A → IO B) → IO A → IO B
+  fmb =<< ma = ma >>= fmb
+
+  _<=<_ : (B -> IO C) -> (A -> IO B) -> A -> IO C
+  (fmc <=< fmb) a = do
+    b ← fmb a
+    c ← fmc b
+    pure c
+
+  _>>=ᵢ_ : (IO A) → ({{A}} → IO B) → IO B
+  ma >>=ᵢ f = ma >>= λ a → f {{a}}
+  infixr 20 _>>=ᵢ_
+
+  _=<<ᵢ_ : ({{A}} → IO B) → IO A → IO B
+  f =<<ᵢ ma = ma >>=ᵢ f
+  infixl 20 _=<<ᵢ_
+
+open IO public
 
 _&ᵢ_ : A → ({{A}} → B) → B
 a &ᵢ f = f {{a}}
 infixr 20 _&ᵢ_
-
--- Helper for type of _$$_
-IO? : Bool → Set → Set
-IO? false A =    A
-IO? true  A = IO A
-
--- Helper for body of _$$_
-from-IO? : ∀ b → IO? b A → IO A
-from-IO? false = pure
-from-IO? true ma = ma
-
--- Operator generalizing _$_ _<$>_ _<*>_ _=<<_ flap etc.
-_$$_ : ∀{x y z} → IO? x (A → IO? y B) → IO? z A → IO B
-_$$_ {x = x}{y = y}{z = z} mfm ma = do
-  fm ← from-IO? x mfm
-  a ← from-IO? z ma
-  from-IO? y (fm a)
-
-infixl 20 _$$_
 
 -- Other IO
 

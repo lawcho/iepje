@@ -7,7 +7,6 @@ open import Iepje.Internal.Utils as Utils using ()
 
 open import Iepje.Internal.Doc.Core
 open import Iepje.Internal.JS.WebAPIs.DOM as DOM using ()
-open import Iepje.Internal.JS.Language.IO as IO using (IO; pure; _>>=_)
 open import Iepje.Internal.JS.Language.SubTyping using (up)
 open import Iepje.Internal.Renderer.vDOM as vDOM using (vDOM)
 open import Iepje.Internal.Renderer.Cursor
@@ -83,7 +82,7 @@ module _ where opaque
   append d1 d2 v      = do delete v; vDOM.append <$> d1 ε  <*> d2 ε
 
   empty : Doc e ns
-  empty v = delete v >> pure vDOM.empty
+  empty v = delete v $> vDOM.empty
 
   array : List (Doc e ns) → Doc e ns
   array ds v@(vDOM.array vs) with length ds ≟ₙ length vs

@@ -4,7 +4,6 @@ module Iepje.Internal.Renderer.Cursor where
 
 open import Iepje.Internal.JS.WebAPIs.DOM as DOM using ()
 open import Iepje.Internal.JS.WebAPIs.CSSOM as CSSOM using ()
-open import Iepje.Internal.JS.Language.IO
 open import Iepje.Internal.JS.Language.Union
 open import Iepje.Internal.JS.Language.PrimitiveTypes using (null)
 open import Iepje.Internal.JS.Language.MutableReferences as Ref

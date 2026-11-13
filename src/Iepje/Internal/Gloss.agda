@@ -13,7 +13,6 @@ import      Iepje.Internal.Runtime as Runtime
 open import Iepje.Internal.Utils
 import      Iepje.Internal.JS.WebAPIs.DOM as DOM
 
-open import Iepje.Internal.JS.Language.IO
 open import Iepje.Internal.JS.Language.SubTyping
 open import Iepje.Internal.JS.Language.FromUnion
 

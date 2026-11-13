@@ -8,7 +8,6 @@ open import Iepje.Internal.Doc.Core using (Doc; mk-EC)
 open import Iepje.Internal.Renderer.Cursor using (Cursor; init)
 open import Iepje.Internal.Renderer.vDOM using (vDOM)
 
-open import Iepje.Internal.JS.Language.IO using (IO; _>>=_; pure)
 open import Iepje.Internal.Utils
 
 open import Agda.Builtin.Unit

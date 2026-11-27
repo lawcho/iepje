@@ -61,7 +61,6 @@ m0 .running = false
 m0 .delays = []
 
 data Event : Set where
-  nop : Event
   pause : Event
   toggle : Event
 
@@ -114,11 +113,11 @@ view m = do
       text "Measurement paused, click to resume"
   tag "button" do
     text "Export JSON"
-    onIO "click" λ _ → IO.do
+    onIO-Maybe "click" λ _ → IO.do
       blob ← blobbify $ JSON.stringify $ floats-to-json $ reverse ds
       url ← Blob-methods.createObjectURL blob
       open' url
-      IO.pure nop
+      IO.pure nothing
   where
     ds = delays m
     n = length ds
@@ -136,7 +135,6 @@ tstep Δt m@record {running = true} = record m {delays = nat Δt / 1000.0 ∷ m 
 tstep Δt m = m
 
 update : Event → Model → Model
-update nop m = m
 update pause m = record m {running = false}
 update toggle m = record m {running = not (m .running)}
 

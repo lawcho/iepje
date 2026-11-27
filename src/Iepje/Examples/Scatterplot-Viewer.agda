@@ -26,7 +26,7 @@ open import Iepje.Examples.Lib.JSON as JSON using (JSON)
 open import Iepje.Examples.Lib.Array as Array
 open import Iepje.Examples.Lib.Float as Float
 
-open import Iepje.Internal.JS.WebAPIs.DOM as DOM using (module HTMLElement-methods)
+open import Iepje.Internal.JS.WebAPIs.DOM as DOM using ()
 open import Iepje.Internal.JS.WebAPIs.File as File using (module FileList-methods; module File-methods)
 
 open import Iepje.Examples.Lib.Id as Id using ()
@@ -107,8 +107,8 @@ text' msg x y = tag "text" do
   text msg
 
 -- Lines across the whole SVG viewport
-hline : Color → SX → Svg Event
-vline : Color → SY → Svg Event
+hline : Color → SY → Svg Event
+vline : Color → SX → Svg Event
 hline c y = line c 0.0 y svg-w y
 vline c x = line c x 0.0 x svg-h
 
@@ -210,7 +210,7 @@ view m = col do
         attr "type" "file"
         attr "multiple" "true"
         with-submit-event λ submit-event → on''' (up el) "change" λ _ → IO.do
-          fs ← FileList-methods.to-List <$> HTMLElement-methods.get-files (up el)
+          fs ← FileList-methods.to-List <$> DOM.get-files (up el)
           sequenceA $ Array.for fs λ f → IO.do
             -- Add all the series, as soon as they are ready
             fn ← File-methods.get-name f

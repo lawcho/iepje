@@ -138,8 +138,10 @@ module HTMLElement-methods where
   postulate get-style : HTMLElement → IO CSSStyleDeclaration
   {-# COMPILE JS get-style = e => _ => (e.style) #-}
 
-  postulate get-files : HTMLInputElement → IO FileList
-  {-# COMPILE JS get-files = e => _ => (e.files) #-}
+-- HTMLInputElement
+
+postulate get-files : HTMLInputElement → IO FileList
+{-# COMPILE JS get-files = e => _ => (e.files) #-}
 
 postulate get-value : HTMLInputElement → IO string
 {-# COMPILE JS get-value = e => _ => (e.value) #-}

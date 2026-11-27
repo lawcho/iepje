@@ -13,7 +13,7 @@ open import Iepje.Examples.Lib.Promise as Promise using (Promise)
 open import Iepje.Examples.Lib.From-Blob as Blob using ()
 open import Iepje.Examples.Lib.JSON as JSON using (JSON; Entry; _:=_)
 
-open import Iepje.Internal.JS.WebAPIs.DOM as DOM using (module HTMLElement-methods)
+open import Iepje.Internal.JS.WebAPIs.DOM as DOM using ()
 open import Iepje.Internal.JS.WebAPIs.File as File using (module FileList-methods)
 
 open import Iepje.Examples.Lib.Id as Id using ()
@@ -83,7 +83,7 @@ view m = col do
   tag' "input" λ el → do
     attr "type" "file"
     Listen.onIO-Promise "change" λ ev → IO.do
-      fs ← HTMLElement-methods.get-files (up el)
+      fs ← DOM.get-files (up el)
       just f ← from-∪-null <$> FileList-methods.item fs 0.0
         where nothing → IO.pure (Promise.pure malformed-filelist)
       p-contents ← Blob.text (up f)

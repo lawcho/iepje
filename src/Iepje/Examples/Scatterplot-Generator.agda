@@ -63,7 +63,7 @@ m0 .delays = []
 data Event : Set where
   nop : Event
   pause : Event
-  resume : Event
+  toggle : Event
 
 window-width = 80 -- for calculating rolling mean
 
@@ -80,15 +80,12 @@ line c x1 y1 x2 y2 = tag "line" do
 
 view : Model → Html Event
 view m = do
+  style "display" "flex"
+  style "flex-direction" "column"
+  style "align-items" "start"
   div do  text $ "Number of points = " ++ sn n
   div do  text $ "Mean of last "++ sn window-width ++ " delays = " ++ toFixed rmd 3 ++ "s"
-  tag "button" do
-    attr "title" "Click to download data as JSON" 
-    onIO "click" λ _ → IO.do
-      blob ← blobbify $ JSON.stringify $ floats-to-json $ reverse ds
-      url ← Blob-methods.createObjectURL blob
-      open' url
-      IO.pure nop
+  button toggle do
     svg do
       attr "viewBox" $ "0 0 " ++ sf svg-w ++ " " ++ sf svg-h
       attr "width" (sf svg-w); attr "height" (sf svg-h)
@@ -107,12 +104,21 @@ view m = do
       -- Show recent mean & the window it was calculated from
       line "grey" (to-x 0           ) (to-y rmd)
                   (to-x window-width) (to-y rmd)
-  on "click" λ _ → resume
-  doc-on "blur" λ _ → pause
-  when (not (m .running)) $ div do
-    text "Measurement paused, click to resume"
-    style "font-style" "italic"
-    style "font-size" "50%"
+    attr "title" "Click to pause/resume simulation"
+    style "position" "relative"
+    doc-on "blur" λ _ → pause
+    when (not (m .running)) $ div do
+      style "position" "absolute"; style "bottom" "0"
+      style "text-align" "center"
+      style "font-style" "italic"
+      text "Measurement paused, click to resume"
+  tag "button" do
+    text "Export JSON"
+    onIO "click" λ _ → IO.do
+      blob ← blobbify $ JSON.stringify $ floats-to-json $ reverse ds
+      url ← Blob-methods.createObjectURL blob
+      open' url
+      IO.pure nop
   where
     ds = delays m
     n = length ds
@@ -132,7 +138,7 @@ tstep Δt m = m
 update : Event → Model → Model
 update nop m = m
 update pause m = record m {running = false}
-update resume m = record m {running = true}
+update toggle m = record m {running = not (m .running)}
 
 scatterplot-generator : IO ⊤
 scatterplot-generator = play "#scatterplot-generator-app" 0 m0 view update tstep
